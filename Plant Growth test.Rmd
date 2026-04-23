@@ -1,0 +1,66 @@
+---
+title: "Plant Growth test"
+output: html_document
+date: "2026-04-23"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
+library(broom)
+library(car)
+library(knitr)
+library(kableExtra)
+```
+
+## 1. Data Visualization (Outlier Check)
+We check **Assumption #4** (Outliers) using a boxplot. If no dots appear outside the whiskers, we are clear.
+
+```{r boxplot, fig.height=4, fig.width=6}
+boxplot(weight ~ group, data = PlantGrowth, 
+        main = "Figure 1: Weight by Group",
+        col = c("lightblue", "lightgreen", "lightpink"),
+        ylab = "Weight")
+```
+
+## 2. Statistical Assumption Testing
+We now compute the exact numbers for **Assumption #5** (Normality) and **Assumption #6** (Variance).
+
+```{r assumptions}
+anova_model <- aov(weight ~ group, data = PlantGrowth)
+
+# Shapiro-Wilk Test for Normality
+shapiro_tidy <- tidy(shapiro.test(residuals(anova_model)))
+
+# Levene's Test for Homogeneity of Variance
+levene_tidy <- tidy(leveneTest(weight ~ group, data = PlantGrowth))
+
+kable(shapiro_tidy, caption = "Table 1: Shapiro-Wilk Normality Test") %>% kable_styling()
+kable(levene_tidy, caption = "Table 2: Levene's Test for Homogeneity of Variance") %>% kable_styling()
+```
+
+## 3. Diagnostic Plots
+These graphs provide visual proof for Assumptions #5 and #6.
+
+```{r plots, fig.height=4, fig.width=10}
+par(mfrow = c(1, 2))
+# Assumption 5: Q-Q Plot
+plot(anova_model, which = 2, main = "Normality (Q-Q Plot)")
+# Assumption 6: Residuals vs Fitted
+plot(anova_model, which = 1, main = "Variance (Residuals vs Fitted)")
+```
+
+## 4. Final ANOVA Results
+The computed F-statistic and p-value for the main hypothesis.
+
+```{r anova_results}
+anova_results <- tidy(anova_model)
+kable(anova_results, digits = 4, caption = "Table 3: One-Way ANOVA Results") %>% kable_styling()
+```
+
+## 5. Post-Hoc Analysis
+Since the ANOVA was significant ($p < 0.05$), we calculate the specific group differences.
+
+```{r tukey}
+tukey_results <- tidy(TukeyHSD(anova_model))
+kable(tukey_results, digits = 4, caption = "Table 4: Tukey HSD Comparison") %>% kable_styling()
+```
