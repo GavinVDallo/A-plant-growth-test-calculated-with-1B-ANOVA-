@@ -1,0 +1,53 @@
+---
+title: "Plant Growth"
+output: html_document
+date: "2026-04-23"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+library(knitr)
+library(kableExtra)
+```
+
+## 1. Raw Dataset
+The `PlantGrowth` dataset contains 30 observations, with 10 observations for each of the three groups: Control, Treatment 1, and Treatment 2.
+
+```{r data-table}
+# Displaying the first 15 rows as a sample of the full 30
+kable(PlantGrowth, booktabs = TRUE, caption = "Full PlantGrowth Dataset") %>%
+  kable_styling(latex_options = c("striped", "hold_position"))
+```
+
+## 2. Descriptive Statistics
+Summary of the weight (yield) across the different treatment groups.
+
+```{r summary-stats}
+summary_data <- aggregate(weight ~ group, data = PlantGrowth, 
+                           function(x) c(Mean = mean(x), SD = sd(x), N = length(x)))
+summary_df <- data.frame(Group = summary_data$group, summary_data$weight)
+
+kable(summary_df, digits = 3, booktabs = TRUE, caption = "Summary Statistics") %>%
+  kable_styling(latex_options = "hold_position")
+```
+
+## 3. Analysis of Variance (ANOVA)
+Testing the null hypothesis that the mean plant weight is equal across all groups.
+
+```{r anova-results}
+anova_res <- aov(weight ~ group, data = PlantGrowth)
+anova_summary <- summary(anova_res)[[1]]
+
+kable(anova_summary, digits = 4, booktabs = TRUE, caption = "One-Way ANOVA Table") %>%
+  kable_styling(latex_options = "hold_position")
+```
+
+## 4. Post-Hoc Comparisons
+Tukey's Honest Significant Difference (HSD) test to identify specific group differences.
+
+```{r tukey-table}
+tukey_res <- as.data.frame(TukeyHSD(anova_res)$group)
+
+kable(tukey_res, digits = 4, booktabs = TRUE, caption = "Tukey HSD Post-Hoc Test") %>%
+  kable_styling(latex_options = "hold_position")
+```

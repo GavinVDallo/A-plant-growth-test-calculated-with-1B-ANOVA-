@@ -1,0 +1,59 @@
+---
+title: "PlantGrowth"
+output: html_document
+date: "2026-04-23"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE)
+library(car) # For Levene's Test
+```
+
+## Introduction
+This report analyzes the `PlantGrowth` dataset to determine if different treatment conditions have a significant impact on plant yield (weight).
+
+## 1. Data Overview and Visualization
+First, we look at the distribution of weights across the three groups: Control (**ctrl**), Treatment 1 (**trt1**), and Treatment 2 (**trt2**).
+
+```{r boxplot}
+boxplot(weight ~ group, data = PlantGrowth, 
+        main = "Plant Yield by Treatment Group",
+        xlab = "Group", ylab = "Weight (yield)",
+        col = c("#E69F00", "#56B4E9", "#009E73"))
+```
+
+## 2. Checking Assumptions
+For a One-Way ANOVA to be valid, the data must meet specific criteria.
+
+### Normality
+We check if the residuals follow a normal distribution using the Shapiro-Wilk test.
+```{r normality}
+res <- residuals(aov(weight ~ group, data = PlantGrowth))
+shapiro.test(res)
+```
+*Result: If p > 0.05, the normality assumption is met.*
+
+### Homogeneity of Variance
+We check if the variance is equal across groups using Levene's Test.
+```{r variance}
+leveneTest(weight ~ group, data = PlantGrowth)
+```
+*Result: If p > 0.05, the homogeneity of variance assumption is met.*
+
+## 3. One-Way ANOVA
+We run the ANOVA to see if at least one group mean is significantly different.
+
+```{r anova}
+anova_model <- aov(weight ~ group, data = PlantGrowth)
+summary(anova_model)
+```
+
+## 4. Post-Hoc Testing
+Since the ANOVA p-value is significant (< 0.05), we perform a Tukey HSD test to identify which specific groups differ.
+
+```{r tukey}
+TukeyHSD(anova_model)
+```
+
+## Conclusion
+Based on the results, **Treatment 2** shows a significantly higher yield than **Treatment 1**. There was no statistically significant difference between either treatment and the control group.

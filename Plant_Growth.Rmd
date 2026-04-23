@@ -1,0 +1,55 @@
+---
+title: "Plant_Growth"
+output: html_document
+date: "2026-04-23"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, fig.width = 6, fig.height = 4, fig.align = "center")
+library(knitr)
+library(kableExtra)
+```
+
+## 1. Raw Dataset
+The following table displays the experimental data for all 30 plants.
+
+```{r data-table}
+kable(PlantGrowth, booktabs = TRUE, caption = "Full PlantGrowth Dataset") %>%
+  kable_styling(latex_options = c("striped", "hold_position"))
+```
+
+## 2. Data Visualization
+A boxplot is used to visualize the distribution of plant weights across the three groups.
+
+```{r boxplot, echo=FALSE}
+boxplot(weight ~ group, data = PlantGrowth, 
+        main = "Figure 1: Weight Distribution by Group",
+        xlab = "Group", ylab = "Weight",
+        col = c("#E69F00", "#56B4E9", "#009E73"),
+        pch = 19)
+```
+
+## 3. Analysis of Variance (ANOVA)
+We test if the differences in means observed in Figure 1 are statistically significant.
+
+```{r anova-results}
+anova_res <- aov(weight ~ group, data = PlantGrowth)
+kable(summary(anova_res), digits = 4, booktabs = TRUE, caption = "One-Way ANOVA Table") %>%
+  kable_styling(latex_options = "hold_position")
+```
+
+## 4. Assumption Checking: Normality
+The Q-Q plot (Quantile-Quantile) is used to verify that the residuals follow a normal distribution. If the points fall roughly along the line, the assumption is met.
+
+```{r qqplot, echo=FALSE}
+plot(anova_res, which = 2, main = "Figure 2: Normal Q-Q Plot")
+```
+
+## 5. Post-Hoc Comparisons
+Using Tukey's HSD to identify specific differences between groups.
+
+```{r tukey-table}
+tukey_res <- as.data.frame(TukeyHSD(anova_res)$group)
+kable(tukey_res, digits = 4, booktabs = TRUE, caption = "Tukey HSD Post-Hoc Test") %>%
+  kable_styling(latex_options = "hold_position")
+```

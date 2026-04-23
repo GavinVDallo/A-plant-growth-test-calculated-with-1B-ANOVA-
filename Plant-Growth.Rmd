@@ -1,0 +1,54 @@
+---
+title: "Plant-Growth"
+output: html_document
+date: "2026-04-23"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, fig.width = 6, fig.height = 4, fig.align = "center")
+library(knitr)
+library(kableExtra)
+# Use 'broom' to convert ANOVA results into a data frame
+if(!require(broom)) install.packages("broom")
+library(broom)
+```
+
+## 1. Data Visualization
+Before running the stats, we visualize the yield across the groups.
+
+```{r boxplot, echo=FALSE}
+boxplot(weight ~ group, data = PlantGrowth, 
+        main = "Figure 1: Weight Distribution by Group",
+        col = c("#E69F00", "#56B4E9", "#009E73"))
+```
+
+## 2. One-Way ANOVA Table
+We use `tidy()` here to fix the error you encountered. It extracts the Sum of Squares, F-statistic, and p-values into a format compatible with `kable`.
+
+```{r anova-results}
+anova_res <- aov(weight ~ group, data = PlantGrowth)
+
+# tidy() converts the 'summary.aov' object into a clean data frame
+anova_df <- tidy(anova_res)
+
+kable(anova_df, digits = 4, booktabs = TRUE, caption = "One-Way ANOVA Table") %>%
+  kable_styling(latex_options = "hold_position")
+```
+
+## 3. Assumption Checking: Normality
+A Q-Q plot to verify the normality of residuals.
+
+```{r qqplot, echo=FALSE}
+plot(anova_res, which = 2, main = "Figure 2: Normal Q-Q Plot")
+```
+
+## 4. Post-Hoc Comparisons
+Finally, we see which specific groups differ using Tukey's HSD.
+
+```{r tukey-table}
+# We use tidy() again here for consistency and safety
+tukey_df <- tidy(TukeyHSD(anova_res))
+
+kable(tukey_df, digits = 4, booktabs = TRUE, caption = "Tukey HSD Post-Hoc Test") %>%
+  kable_styling(latex_options = "hold_position")
+```
